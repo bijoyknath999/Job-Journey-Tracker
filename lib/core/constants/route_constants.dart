@@ -1,0 +1,35 @@
+class Routes {
+  static const String splash = '/';
+  static const String onboarding = '/onboarding';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  static const String forgotPassword = '/forgot-password';
+  static const String dashboard = '/dashboard';
+  static const String jobs = '/jobs';
+  static const String addJob = '/jobs/add';
+  static const String jobDetail = '/jobs/:id';
+  static const String editJob = '/jobs/:id/edit';
+  static const String exams = '/exams';
+  static const String addExam = '/exams/add';
+  static const String examDetail = '/exams/:id';
+  static const String editExam = '/exams/:id/edit';
+  static const String interviews = '/interviews';
+  static const String addInterview = '/interviews/add';
+  static const String interviewDetail = '/interviews/:id';
+  static const String editInterview = '/interviews/:id/edit';
+  static const String reminders = '/reminders';
+  static const String addReminder = '/reminders/add';
+  static const String reminderDetail = '/reminders/:id';
+  static const String editReminder = '/reminders/:id/edit';
+  static const String documents = '/documents';
+  static const String documentViewer = '/documents/view';
+  static const String resources = '/resources';
+  static const String analytics = '/analytics';
+  static const String profile = '/profile';
+  static const String settings = '/settings';
+  static const String notificationSettings = '/settings/notifications';
+  static const String syncSettings = '/settings/sync';
+  static const String backupRestore = '/settings/backup';
+  static const String themeSettings = '/settings/theme';
+  static const String search = '/search';
+}
