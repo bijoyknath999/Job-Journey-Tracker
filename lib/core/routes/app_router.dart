@@ -217,12 +217,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    );
+    _ctrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000));
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
-    _scale = Tween<double>(begin: 0.6, end: 1.0).animate(
+    _scale = Tween<double>(begin: 0.7, end: 1.0).animate(
       CurvedAnimation(parent: _ctrl, curve: Curves.elasticOut),
     );
     _ctrl.forward();
@@ -238,8 +235,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
   void _navigate() {
     if (_navigated || !mounted) return;
     _navigated = true;
-    final isAuth = SupabaseService.isAuthenticated;
-    context.go(isAuth ? Routes.dashboard : Routes.login);
+    context.go(SupabaseService.isAuthenticated ? Routes.dashboard : Routes.login);
   }
 
   @override
@@ -249,7 +245,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1E3A8A), Color(0xFF2563EB), Color(0xFF6D28D9)],
+            colors: [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF7C3AED)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -259,26 +255,17 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
             Positioned(
               top: -60,
               right: -60,
-              child: Container(
-                width: 220,
-                height: 220,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.06),
-                ),
-              ),
+              child: _Bubble(220, 0.07),
             ),
             Positioned(
               bottom: -80,
               left: -40,
-              child: Container(
-                width: 280,
-                height: 280,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withValues(alpha: 0.04),
-                ),
-              ),
+              child: _Bubble(280, 0.05),
+            ),
+            Positioned(
+              top: 120,
+              left: 60,
+              child: _Bubble(60, 0.10),
             ),
             SafeArea(
               child: Column(
@@ -292,14 +279,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Container(
-                              width: 96,
-                              height: 96,
+                              width: 100,
+                              height: 100,
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(28),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.25),
+                                    color: Colors.black.withValues(alpha: 0.22),
                                     blurRadius: 40,
                                     offset: const Offset(0, 16),
                                   ),
@@ -307,8 +294,8 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               ),
                               child: const Icon(
                                 Icons.work_rounded,
-                                size: 52,
-                                color: Color(0xFF2563EB),
+                                size: 54,
+                                color: Color(0xFF4F46E5),
                               ),
                             ),
                             const SizedBox(height: 28),
@@ -327,7 +314,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                               'Track Every Opportunity',
                               style: TextStyle(
                                 fontFamily: 'Poppins',
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: Colors.white.withValues(alpha: 0.70),
                                 fontSize: 15,
                                 fontWeight: FontWeight.w400,
                               ),
@@ -356,4 +343,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       ),
     );
   }
+}
+
+class _Bubble extends StatelessWidget {
+  final double size;
+  final double alpha;
+  const _Bubble(this.size, this.alpha);
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: alpha),
+        ),
+      );
 }

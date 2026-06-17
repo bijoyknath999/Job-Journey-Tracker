@@ -5,6 +5,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/app_date_utils.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
+import '../../../dashboard/presentation/providers/dashboard_color_provider.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -13,6 +14,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authStateProvider).user;
     final stats = user != null ? ref.watch(dashboardStatsProvider) : null;
+    final colorScheme = ref.watch(currentDashboardSchemeProvider);
     final name = user?.userMetadata?['full_name'] as String? ?? 'User';
     final email = user?.email ?? '';
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'U';
@@ -31,13 +33,9 @@ class ProfileScreen extends ConsumerWidget {
               children: [
                 Container(
                   width: double.infinity,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [
-                        Color(0xFF1E3A8A),
-                        Color(0xFF2563EB),
-                        Color(0xFF6D28D9),
-                      ],
+                      colors: colorScheme.headerGradient,
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -137,9 +135,9 @@ class ProfileScreen extends ConsumerWidget {
                                 child: Center(
                                   child: Text(
                                     initial,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontFamily: 'Poppins',
-                                      color: Color(0xFF2563EB),
+                                      color: colorScheme.primaryColor,
                                       fontSize: 36,
                                       fontWeight: FontWeight.w800,
                                     ),
@@ -218,7 +216,7 @@ class ProfileScreen extends ConsumerWidget {
                             label: 'Applications',
                             value: stats.totalApplications.toString(),
                             icon: Icons.work_rounded,
-                            color: AppColors.primary,
+                            color: colorScheme.primaryColor,
                           ),
                           _VertDivider(),
                           _StatTile(
@@ -249,7 +247,7 @@ class ProfileScreen extends ConsumerWidget {
                         icon: Icons.person_outlined,
                         label: 'Full Name',
                         value: name,
-                        color: AppColors.primary,
+                        color: colorScheme.primaryColor,
                       ),
                       Divider(color: cardBorder, height: 1),
                       _InfoTile(

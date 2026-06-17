@@ -39,7 +39,7 @@ class AppButton extends StatelessWidget {
             width: 22,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: outlined ? AppColors.primary : Colors.white,
+              color: outlined ? AppColors.primary : AppColors.white,
             ),
           )
         : Row(
@@ -64,10 +64,9 @@ class AppButton extends StatelessWidget {
       );
     }
 
-    // Gradient primary button
     final gradientColors = backgroundColor != null
         ? [backgroundColor!, backgroundColor!]
-        : const [Color(0xFF2563EB), Color(0xFF6D28D9)];
+        : const [Color(0xFF4F46E5), Color(0xFF8B5CF6)];
 
     return SizedBox(
       width: width ?? double.infinity,
@@ -82,9 +81,9 @@ class AppButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.35),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
+              color: AppColors.primary.withValues(alpha: 0.30),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -92,7 +91,7 @@ class AppButton extends StatelessWidget {
           onPressed: isLoading ? null : _handleTap,
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
-            foregroundColor: textColor ?? Colors.white,
+            foregroundColor: textColor ?? AppColors.white,
             shadowColor: Colors.transparent,
             elevation: 0,
             disabledBackgroundColor: Colors.transparent,
@@ -101,7 +100,7 @@ class AppButton extends StatelessWidget {
             ),
             textStyle: const TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
           ),

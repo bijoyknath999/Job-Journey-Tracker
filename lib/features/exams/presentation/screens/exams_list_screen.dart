@@ -47,10 +47,13 @@ class ExamsListScreen extends ConsumerWidget {
                     onAction: () => context.push(Routes.addExam),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                     itemCount: exams.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) => _ExamCard(exam: exams[i]),
+                    itemBuilder: (_, i) => _ExamCard(
+                      exam: exams[i],
+                      cardGradient: colorScheme.cardGradient,
+                    ),
                   ),
           ),
         ],
@@ -122,8 +125,9 @@ class _GradientHeader extends StatelessWidget {
 
 class _ExamCard extends StatelessWidget {
   final ExamModel exam;
+  final List<Color> cardGradient;
 
-  const _ExamCard({required this.exam});
+  const _ExamCard({required this.exam, required this.cardGradient});
 
   @override
   Widget build(BuildContext context) {
@@ -170,8 +174,8 @@ class _ExamCard extends StatelessWidget {
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF7C3AED), Color(0xFF8B5CF6)],
+                      gradient: LinearGradient(
+                        colors: cardGradient,
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),

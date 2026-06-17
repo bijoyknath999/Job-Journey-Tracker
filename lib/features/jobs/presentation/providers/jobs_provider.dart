@@ -4,6 +4,13 @@ import '../../../../core/models/enums.dart';
 import '../../../authentication/presentation/providers/auth_provider.dart';
 import '../../../dashboard/presentation/providers/dashboard_provider.dart';
 
+final jobsProvider = Provider<List<JobModel>>((ref) {
+  ref.watch(dataRefreshProvider);
+  final userId = ref.watch(authStateProvider).user?.id;
+  if (userId == null) return [];
+  return ref.watch(jobRepositoryProvider).getAll(userId);
+});
+
 final jobsFilterProvider = StateProvider<ApplicationStatus?>((ref) => null);
 final jobsSearchQueryProvider = StateProvider<String>((ref) => '');
 

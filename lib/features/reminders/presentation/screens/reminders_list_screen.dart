@@ -49,11 +49,13 @@ class RemindersListScreen extends ConsumerWidget {
                     onAction: () => context.push(Routes.addReminder),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
                     itemCount: reminders.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (_, i) =>
-                        _ReminderCard(reminder: reminders[i]),
+                    itemBuilder: (_, i) => _ReminderCard(
+                      reminder: reminders[i],
+                      primaryColor: colorScheme.primaryColor,
+                    ),
                   ),
           ),
         ],
@@ -125,8 +127,9 @@ class _GradientHeader extends StatelessWidget {
 
 class _ReminderCard extends StatelessWidget {
   final ReminderModel reminder;
+  final Color primaryColor;
 
-  const _ReminderCard({required this.reminder});
+  const _ReminderCard({required this.reminder, required this.primaryColor});
 
   Color get _priorityColor {
     switch (reminder.priority) {
@@ -292,13 +295,13 @@ class _ReminderCard extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 3),
                               decoration: BoxDecoration(
-                                color: AppColors.primary.withValues(alpha: 0.1),
+                                color: primaryColor.withValues(alpha: 0.10),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 reminder.reminderType.label,
                                 style: AppTextStyles.labelSmall.copyWith(
-                                  color: AppColors.primary,
+                                  color: primaryColor,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

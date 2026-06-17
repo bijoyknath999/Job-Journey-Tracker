@@ -25,8 +25,9 @@ class DashboardStats {
   final int upcomingInterviews;
   final List<ReminderModel> todayReminders;
   final List<JobModel> recentJobs;
-  final List<ExamModel> upcomingExamList;
-  final List<InterviewModel> upcomingInterviewList;
+  final List<ExamModel> recentExams;
+  final List<InterviewModel> recentInterviews;
+  final List<ReminderModel> recentReminders;
   final String motivationMessage;
 
   const DashboardStats({
@@ -37,8 +38,9 @@ class DashboardStats {
     this.upcomingInterviews = 0,
     this.todayReminders = const [],
     this.recentJobs = const [],
-    this.upcomingExamList = const [],
-    this.upcomingInterviewList = const [],
+    this.recentExams = const [],
+    this.recentInterviews = const [],
+    this.recentReminders = const [],
     this.motivationMessage = '',
   });
 }
@@ -54,10 +56,26 @@ final dashboardStatsProvider = Provider<DashboardStats>((ref) {
   final reminderRepo = ref.watch(reminderRepositoryProvider);
 
   final jobs = jobRepo.getAll(userId);
-  final upcomingExams = examRepo.getUpcoming(userId);
-  final upcomingInterviews = interviewRepo.getUpcoming(userId);
-  final todayReminders = reminderRepo.getTodaysReminders(userId);
+  final allExams = examRepo.getAll(userId);
+  final allInterviews = interviewRepo.getAll(userId);
+  final allReminders = reminderRepo.getAll(userId);
   final pendingPayments = jobRepo.getPendingPayments(userId);
+
+  // Sort by createdAt descending for "recently added"
+  final recentExams = ([...allExams]
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+    .take(3)
+    .toList();
+
+  final recentInterviews = ([...allInterviews]
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+    .take(3)
+    .toList();
+
+  final recentReminders = ([...allReminders]
+    ..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+    .take(3)
+    .toList();
 
   final now = DateTime.now();
   final motivation = _motivationMessages[now.day % _motivationMessages.length];
@@ -66,12 +84,15 @@ final dashboardStatsProvider = Provider<DashboardStats>((ref) {
     totalApplications: jobs.length,
     appliedJobs: jobs.where((j) => j.applicationStatus == ApplicationStatus.applied).length,
     pendingPayments: pendingPayments.length,
-    upcomingExams: upcomingExams.length,
-    upcomingInterviews: upcomingInterviews.length,
-    todayReminders: todayReminders,
+    upcomingExams: allExams.where((e) => e.examDate != null && e.examDate!.isAfter(now)).length,
+    upcomingInterviews: allInterviews
+        .where((i) => i.interviewDate != null && i.interviewDate!.isAfter(now))
+        .length,
+    todayReminders: reminderRepo.getTodaysReminders(userId),
     recentJobs: jobs.take(5).toList(),
-    upcomingExamList: upcomingExams.take(3).toList(),
-    upcomingInterviewList: upcomingInterviews.take(3).toList(),
+    recentExams: recentExams,
+    recentInterviews: recentInterviews,
+    recentReminders: recentReminders,
     motivationMessage: motivation,
   );
 });

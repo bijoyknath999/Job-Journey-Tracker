@@ -50,27 +50,26 @@ class AppTextField extends StatefulWidget {
 }
 
 class _AppTextFieldState extends State<AppTextField> {
-  bool _obscureText = false;
+  bool _obscure = false;
 
   @override
   void initState() {
     super.initState();
-    _obscureText = widget.obscureText;
+    _obscure = widget.obscureText;
   }
 
   @override
   Widget build(BuildContext context) {
-    final effectiveKeyboardType =
-        widget.keyboardType == TextInputType.text && widget.maxLines > 1
-            ? TextInputType.multiline
-            : widget.keyboardType;
+    final keyboardType = widget.keyboardType == TextInputType.text && widget.maxLines > 1
+        ? TextInputType.multiline
+        : widget.keyboardType;
 
     return TextFormField(
       controller: widget.controller,
       initialValue: widget.initialValue,
       validator: widget.validator,
-      keyboardType: effectiveKeyboardType,
-      obscureText: _obscureText,
+      keyboardType: keyboardType,
+      obscureText: _obscure,
       enabled: widget.enabled,
       maxLines: widget.obscureText ? 1 : widget.maxLines,
       maxLength: widget.maxLength,
@@ -87,10 +86,8 @@ class _AppTextFieldState extends State<AppTextField> {
         prefixIcon: widget.prefixIcon,
         suffixIcon: widget.obscureText
             ? IconButton(
-                icon: Icon(
-                  _obscureText ? Icons.visibility_off : Icons.visibility,
-                ),
-                onPressed: () => setState(() => _obscureText = !_obscureText),
+                icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                onPressed: () => setState(() => _obscure = !_obscure),
               )
             : widget.suffixIcon,
       ),

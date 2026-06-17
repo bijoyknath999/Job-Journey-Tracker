@@ -31,6 +31,7 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
   @override
   Widget build(BuildContext context) {
     final jobs = ref.watch(filteredJobsProvider);
+    final allJobs = ref.watch(jobsProvider);
     final selectedFilter = ref.watch(jobsFilterProvider);
     final colorScheme = ref.watch(currentDashboardSchemeProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -39,28 +40,30 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
     return Scaffold(
       body: Column(
         children: [
-          // ── Header ────────────────────────────────
-          _ListHeader(
-            title: 'Job Applications',
-            gradientColors: colorScheme.headerGradient,
+          // ── Gradient header ────────────────────────────
+          _Header(
+            total: allJobs.length,
+            colors: colorScheme.headerGradient,
+            primaryColor: colorScheme.primaryColor,
             onAnalytics: () => context.push(Routes.analytics),
           ),
 
-          // ── Search + Filters ──────────────────────
+          // ── Search + filters ───────────────────────────
           Container(
             color: bg,
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: _SearchBar(
                     controller: _searchCtrl,
                     onChanged: (q) =>
                         ref.read(jobsSearchQueryProvider.notifier).state = q,
                   ),
                 ),
-                _FilterChips(
+                _FilterRow(
                   selected: selectedFilter,
+                  primaryColor: colorScheme.primaryColor,
                   onSelect: (f) =>
                       ref.read(jobsFilterProvider.notifier).state = f,
                 ),
@@ -68,23 +71,28 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
             ),
           ),
 
-          // ── List ─────────────────────────────────
+          // ── Job list ───────────────────────────────────
           Expanded(
             child: jobs.isEmpty
                 ? EmptyState(
                     icon: Icons.work_outline_rounded,
-                    title: 'No jobs found',
+                    title: selectedFilter != null
+                        ? 'No ${selectedFilter.label} jobs'
+                        : 'No jobs yet',
                     subtitle: selectedFilter != null
-                        ? 'No jobs with status "${selectedFilter.label}"'
+                        ? 'Try a different filter'
                         : 'Add your first job application to get started',
                     actionLabel: 'Add Job',
                     onAction: () => context.push(Routes.addJob),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
                     itemCount: jobs.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
-                    itemBuilder: (ctx, i) => _JobCard(job: jobs[i]),
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (ctx, i) => _JobCard(
+                      job: jobs[i],
+                      primaryColor: colorScheme.primaryColor,
+                    ),
                   ),
           ),
         ],
@@ -99,14 +107,18 @@ class _JobsListScreenState extends ConsumerState<JobsListScreen> {
   }
 }
 
-class _ListHeader extends StatelessWidget {
-  final String title;
-  final List<Color> gradientColors;
+// ── Header ─────────────────────────────────────────────────────────
+
+class _Header extends StatelessWidget {
+  final int total;
+  final List<Color> colors;
+  final Color primaryColor;
   final VoidCallback onAnalytics;
 
-  const _ListHeader({
-    required this.title,
-    required this.gradientColors,
+  const _Header({
+    required this.total,
+    required this.colors,
+    required this.primaryColor,
     required this.onAnalytics,
   });
 
@@ -115,7 +127,7 @@ class _ListHeader extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: gradientColors,
+          colors: colors,
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -123,27 +135,50 @@ class _ListHeader extends StatelessWidget {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 8, 16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 16, 20),
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontFamily: 'Poppins',
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Jobs',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    Text(
+                      '$total application${total == 1 ? '' : 's'}',
+                      style: TextStyle(
+                        fontFamily: 'Poppins',
+                        color: Colors.white.withValues(alpha: 0.70),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              IconButton(
-                icon: const Icon(
-                  Icons.analytics_outlined,
-                  color: Colors.white,
+              GestureDetector(
+                onTap: onAnalytics,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.analytics_outlined,
+                    color: Colors.white,
+                    size: 20,
+                  ),
                 ),
-                onPressed: onAnalytics,
               ),
             ],
           ),
@@ -152,6 +187,8 @@ class _ListHeader extends StatelessWidget {
     );
   }
 }
+
+// ── Search bar ─────────────────────────────────────────────────────
 
 class _SearchBar extends StatelessWidget {
   final TextEditingController controller;
@@ -162,32 +199,27 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Container(
+      height: 44,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
+        boxShadow: isDark
+            ? null
+            : const [BoxShadow(color: Color(0x06000000), blurRadius: 6, offset: Offset(0, 2))],
       ),
       child: TextField(
         controller: controller,
         onChanged: onChanged,
+        style: AppTextStyles.bodySmall,
         decoration: InputDecoration(
-          hintText: 'Search by title, company...',
-          hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.grey400),
-          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.grey400),
+          hintText: 'Search title, company...',
+          hintStyle: AppTextStyles.bodySmall.copyWith(color: AppColors.grey400),
+          prefixIcon: const Icon(Icons.search_rounded, color: AppColors.grey400, size: 18),
           suffixIcon: controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear_rounded, color: AppColors.grey400),
+                  icon: const Icon(Icons.clear_rounded, color: AppColors.grey400, size: 16),
                   onPressed: () {
                     controller.clear();
                     onChanged('');
@@ -197,29 +229,36 @@ class _SearchBar extends StatelessWidget {
           border: InputBorder.none,
           enabledBorder: InputBorder.none,
           focusedBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-          filled: false,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
         ),
       ),
     );
   }
 }
 
-class _FilterChips extends StatelessWidget {
+// ── Filter row ─────────────────────────────────────────────────────
+
+class _FilterRow extends StatelessWidget {
   final ApplicationStatus? selected;
+  final Color primaryColor;
   final ValueChanged<ApplicationStatus?> onSelect;
 
-  const _FilterChips({required this.selected, required this.onSelect});
+  const _FilterRow({
+    required this.selected,
+    required this.primaryColor,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
-      height: 52,
+      height: 44,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         children: [
-          _chip(context, 'All', selected == null, () => onSelect(null)),
+          _chip(context, 'All', selected == null, () => onSelect(null), isDark),
           ...ApplicationStatus.values.map(
             (s) => Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -228,6 +267,7 @@ class _FilterChips extends StatelessWidget {
                 s.label,
                 selected == s,
                 () => onSelect(selected == s ? null : s),
+                isDark,
               ),
             ),
           ),
@@ -236,29 +276,17 @@ class _FilterChips extends StatelessWidget {
     );
   }
 
-  Widget _chip(
-      BuildContext context, String label, bool isSelected, VoidCallback onTap) {
+  Widget _chip(BuildContext context, String label, bool isSelected, VoidCallback onTap, bool isDark) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
         decoration: BoxDecoration(
-          gradient: isSelected
-              ? const LinearGradient(
-                  colors: [Color(0xFF2563EB), Color(0xFF6D28D9)],
-                )
-              : null,
-          color: isSelected
-              ? null
-              : Theme.of(context).brightness == Brightness.dark
-                  ? AppColors.darkCard
-                  : Colors.white,
+          color: isSelected ? primaryColor : (isDark ? AppColors.darkCard : Colors.white),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected
-                ? Colors.transparent
-                : AppColors.lightBorder,
+            color: isSelected ? primaryColor : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
           ),
         ),
         child: Text(
@@ -273,12 +301,15 @@ class _FilterChips extends StatelessWidget {
   }
 }
 
+// ── Job card ───────────────────────────────────────────────────────
+
 class _JobCard extends StatelessWidget {
   final dynamic job;
+  final Color primaryColor;
 
-  const _JobCard({required this.job});
+  const _JobCard({required this.job, required this.primaryColor});
 
-  Color get _accentColor {
+  Color get _statusColor {
     switch (job.applicationStatus) {
       case ApplicationStatus.selected:
         return AppColors.statusSelected;
@@ -295,167 +326,144 @@ class _JobCard extends StatelessWidget {
       case ApplicationStatus.cancelled:
         return AppColors.statusCancelled;
       default:
-        return AppColors.primary;
+        return AppColors.grey400;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
-    final cardBorder = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final accent = _accentColor;
-    final initial = job.companyName.isNotEmpty
-        ? job.companyName[0].toUpperCase()
+    final statusColor = _statusColor;
+    final initial = (job.companyName as String).isNotEmpty
+        ? (job.companyName as String)[0].toUpperCase()
         : '?';
 
     return Material(
-      color: cardBg,
-      borderRadius: BorderRadius.circular(18),
+      color: isDark ? AppColors.darkCard : AppColors.lightCard,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => context.push('/jobs/${job.id}'),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: cardBorder),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0A000000),
-                blurRadius: 10,
-                offset: Offset(0, 3),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark ? AppColors.darkBorder : AppColors.lightBorder,
+            ),
           ),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                // Left gradient accent
-                Container(
-                  width: 4,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(18),
-                      bottomLeft: Radius.circular(18),
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  // Company avatar
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: primaryColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Center(
+                      child: Text(
+                        initial,
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
+                          color: primaryColor,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
+                  const SizedBox(width: 12),
+                  // Title + company
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 46,
-                              height: 46,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    accent,
-                                    accent.withValues(alpha: 0.7),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  initial,
-                                  style: const TextStyle(
-                                    fontFamily: 'Poppins',
-                                    color: Colors.white,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    job.jobTitle,
-                                    style: AppTextStyles.titleLarge.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    job.companyName,
-                                    style: AppTextStyles.bodySmall.copyWith(
-                                      color: AppColors.grey500,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            StatusChip(status: job.applicationStatus),
-                          ],
+                        Text(
+                          job.jobTitle as String,
+                          style: AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w700),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        if (job.deadline != null || job.location != null) ...[
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              if (job.location != null) ...[
-                                Icon(
-                                  Icons.location_on_outlined,
-                                  size: 13,
-                                  color: AppColors.grey400,
-                                ),
-                                const SizedBox(width: 3),
-                                Flexible(
-                                  child: Text(
-                                    job.location,
-                                    style: AppTextStyles.bodySmall.copyWith(
-                                      color: AppColors.grey500,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                              ],
-                              if (job.deadline != null) ...[
-                                Icon(
-                                  Icons.schedule_rounded,
-                                  size: 13,
-                                  color: AppDateUtils.isDeadlineSoon(
-                                              job.deadline)
-                                      ? AppColors.warning
-                                      : AppColors.grey400,
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  'Due ${AppDateUtils.relativeTime(job.deadline!)}',
-                                  style: AppTextStyles.bodySmall.copyWith(
-                                    color: AppDateUtils.isDeadlineSoon(
-                                                job.deadline)
-                                        ? AppColors.warning
-                                        : AppColors.grey500,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ],
+                        const SizedBox(height: 1),
+                        Text(
+                          job.companyName as String,
+                          style: AppTextStyles.labelSmall.copyWith(color: AppColors.grey500),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  StatusChip(status: job.applicationStatus),
+                ],
+              ),
+
+              // Deadline / location row
+              if (job.deadline != null || job.location != null) ...[
+                const SizedBox(height: 10),
+                const Divider(height: 1, thickness: 0.8),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    if (job.location != null) ...[
+                      Icon(Icons.location_on_outlined, size: 13, color: AppColors.grey400),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text(
+                          job.location as String,
+                          style: AppTextStyles.labelSmall.copyWith(color: AppColors.grey500),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (job.deadline != null) const SizedBox(width: 14),
+                    ],
+                    if (job.deadline != null) ...[
+                      Icon(
+                        Icons.schedule_rounded,
+                        size: 13,
+                        color: AppDateUtils.isDeadlineSoon(job.deadline)
+                            ? AppColors.warning
+                            : AppColors.grey400,
+                      ),
+                      const SizedBox(width: 3),
+                      Text(
+                        'Due ${AppDateUtils.relativeTime(job.deadline!)}',
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: AppDateUtils.isDeadlineSoon(job.deadline)
+                              ? AppColors.warning
+                              : AppColors.grey500,
+                        ),
+                      ),
+                    ],
+                    const Spacer(),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: statusColor,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      (job.applicationStatus as ApplicationStatus).label,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
                 ),
               ],
-            ),
+            ],
           ),
         ),
       ),
